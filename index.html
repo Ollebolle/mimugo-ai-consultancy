@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verkan — Resultatbaserad AI-konsult</title>
+<meta name="description" content="Verkan hjälper svenska företag implementera AI som syns i bottenraden. Vi tar betalt först när resultatet är påvisat.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0a0a'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='20' fill='white' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0a0a0a;
+    --paper:#ffffff;
+    --line:#e4e4e4;
+    --line-dark:#2a2a2a;
+    --grey:#6b6b6b;
+    --max:1160px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:"Archivo",Helvetica,Arial,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;}
+  .serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400;}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 32px;}
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{
+    display:flex;align-items:center;justify-content:space-between;
+    height:64px;
+  }
+  .logo{font-family:"Instrument Serif",Georgia,serif;font-size:24px;letter-spacing:.02em;text-decoration:none;color:var(--ink);}
+  .logo sup{font-family:"IBM Plex Mono",monospace;font-size:9px;letter-spacing:.1em;vertical-align:super;}
+  .nav-links{display:flex;gap:36px;align-items:center;}
+  .nav-links a{color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;}
+  .nav-links a:hover{text-decoration:underline;text-underline-offset:4px;}
+  .btn{
+    display:inline-block;
+    border:1px solid var(--ink);
+    padding:10px 22px;
+    font-size:14px;font-weight:500;
+    text-decoration:none;color:var(--ink);
+    background:transparent;
+    cursor:pointer;
+    transition:background .15s ease,color .15s ease;
+  }
+  .btn:hover{background:var(--ink);color:var(--paper);}
+  .btn-solid{background:var(--ink);color:var(--paper);}
+  .btn-solid:hover{background:transparent;color:var(--ink);}
+  .btn-inv{border-color:var(--paper);color:var(--paper);}
+  .btn-inv:hover{background:var(--paper);color:var(--ink);}
+  .burger{display:none;background:none;border:none;cursor:pointer;padding:8px;}
+  .burger span{display:block;width:22px;height:2px;background:var(--ink);margin:5px 0;}
+
+  /* ---------- Hero ---------- */
+  .hero{padding:110px 0 90px;border-bottom:1px solid var(--line);}
+  .eyebrow{
+    display:flex;align-items:center;gap:12px;
+    color:var(--grey);margin-bottom:36px;
+  }
+  .eyebrow::before{content:"";width:32px;height:1px;background:var(--ink);}
+  h1{
+    font-family:"Instrument Serif",Georgia,serif;font-weight:400;
+    font-size:clamp(48px,7.2vw,96px);
+    line-height:1.02;
+    letter-spacing:-.01em;
+    max-width:14ch;
+  }
+  h1 em{font-style:italic;}
+  .hero-sub{
+    margin-top:36px;max-width:52ch;
+    font-size:18px;color:#333;
+  }
+  .hero-cta{margin-top:44px;display:flex;gap:16px;flex-wrap:wrap;}
+  .hero-note{margin-top:20px;color:var(--grey);font-size:13px;}
+
+  /* ---------- Stats ---------- */
+  .stats{border-bottom:1px solid var(--line);}
+  .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);}
+  .stat{
+    padding:56px 40px;
+    border-left:1px solid var(--line);
+  }
+  .stat:first-child{border-left:none;padding-left:0;}
+  .stat .num{font-family:"Instrument Serif",Georgia,serif;font-size:clamp(40px,4.5vw,64px);line-height:1;}
+  .stat .lbl{margin-top:16px;color:var(--grey);font-size:14px;max-width:26ch;}
+
+  /* ---------- Manifest ---------- */
+  .manifest{padding:120px 0;border-bottom:1px solid var(--line);}
+  .manifest p{
+    font-family:"Instrument Serif",Georgia,serif;
+    font-size:clamp(28px,3.6vw,44px);
+    line-height:1.25;
+    max-width:24ch;
+  }
+  .manifest .attr{margin-top:32px;color:var(--grey);}
+
+  /* ---------- Process ---------- */
+  .process{padding:110px 0;border-bottom:1px solid var(--line);}
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:72px;flex-wrap:wrap;}
+  h2{
+    font-family:"Instrument Serif",Georgia,serif;font-weight:400;
+    font-size:clamp(34px,4.4vw,56px);line-height:1.05;
+    max-width:18ch;
+  }
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;}
+  .step{border-top:2px solid var(--ink);padding:28px 32px 48px 0;}
+  .step + .step{padding-left:32px;border-left:1px solid var(--line);}
+  .step .no{color:var(--grey);}
+  .step h3{font-size:22px;font-weight:600;margin:20px 0 12px;letter-spacing:-.01em;}
+  .step p{font-size:15px;color:#333;max-width:36ch;}
+
+  /* ---------- Model (inverted) ---------- */
+  .model{background:var(--ink);color:var(--paper);padding:120px 0;}
+  .model .eyebrow{color:#999;}
+  .model .eyebrow::before{background:var(--paper);}
+  .model h2{color:var(--paper);}
+  .model-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:80px;align-items:start;}
+  .model-copy p{color:#c9c9c9;font-size:16px;max-width:52ch;}
+  .model-copy p + p{margin-top:20px;}
+  .model-copy strong{color:var(--paper);font-weight:600;}
+  .terms{margin-top:56px;border-top:1px solid var(--line-dark);}
+  .term{
+    display:flex;justify-content:space-between;gap:24px;
+    padding:22px 0;border-bottom:1px solid var(--line-dark);
+  }
+  .term .t-name{font-weight:500;}
+  .term .t-desc{color:#9a9a9a;font-size:14px;margin-top:4px;max-width:34ch;}
+  .term .t-val{font-family:"IBM Plex Mono",monospace;font-size:13px;white-space:nowrap;color:#c9c9c9;}
+  .model-cta{margin-top:48px;}
+
+  /* ---------- Cases ---------- */
+  .cases{padding:110px 0;border-bottom:1px solid var(--line);}
+  .case-list{margin-top:8px;}
+  .case{
+    display:grid;grid-template-columns:64px 1fr 1.2fr 120px;
+    gap:32px;align-items:baseline;
+    padding:34px 0;border-bottom:1px solid var(--line);
+  }
+  .case:first-child{border-top:1px solid var(--line);}
+  .case .no{color:var(--grey);}
+  .case h3{font-size:20px;font-weight:600;letter-spacing:-.01em;}
+  .case p{font-size:15px;color:#333;max-width:52ch;}
+  .case .res{font-family:"IBM Plex Mono",monospace;font-size:13px;text-align:right;}
+
+  /* ---------- FAQ ---------- */
+  .faq{padding:110px 0;border-bottom:1px solid var(--line);}
+  .faq-grid{display:grid;grid-template-columns:1fr 1.6fr;gap:80px;align-items:start;}
+  details{border-bottom:1px solid var(--line);}
+  details:first-of-type{border-top:1px solid var(--line);}
+  summary{
+    list-style:none;cursor:pointer;
+    display:flex;justify-content:space-between;align-items:center;gap:24px;
+    padding:24px 0;font-weight:500;font-size:17px;letter-spacing:-.01em;
+  }
+  summary::-webkit-details-marker{display:none;}
+  summary::after{content:"+";font-family:"IBM Plex Mono",monospace;font-size:18px;color:var(--grey);transition:transform .3s ease;}
+  details.open summary::after{transform:rotate(45deg);}
+  details .acc{
+    display:grid;
+    grid-template-rows:0fr;
+    transition:grid-template-rows .35s cubic-bezier(.4,0,.2,1);
+  }
+  details.open .acc{grid-template-rows:1fr;}
+  details .acc > div{overflow:hidden;min-height:0;}
+  details .a{padding:0 0 26px;color:#333;font-size:15px;max-width:60ch;}
+
+  /* ---------- Final CTA ---------- */
+  .final{padding:140px 0;text-align:center;}
+  .final h2{margin:0 auto;max-width:20ch;}
+  .final p{margin:28px auto 0;max-width:46ch;color:#333;font-size:17px;}
+  .final .hero-cta{justify-content:center;}
+
+  /* ---------- Footer ---------- */
+  footer{border-top:1px solid var(--line);padding:48px 0 40px;}
+  .foot{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap;align-items:flex-end;}
+  .foot .mono{color:var(--grey);line-height:2;}
+  .foot a{color:var(--ink);text-decoration:none;}
+  .foot a:hover{text-decoration:underline;text-underline-offset:4px;}
+
+  /* ---------- Reveal ---------- */
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease;}
+  .reveal.in{opacity:1;transform:none;}
+  @media (prefers-reduced-motion:reduce){
+    .reveal{opacity:1;transform:none;transition:none;}
+    html{scroll-behavior:auto;}
+    details .acc{transition:none;}
+    summary::after{transition:none;}
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:900px){
+    .stats-grid{grid-template-columns:1fr;}
+    .stat{border-left:none;border-top:1px solid var(--line);padding:36px 0;}
+    .stat:first-child{border-top:none;}
+    .steps{grid-template-columns:1fr;}
+    .step{padding:28px 0 40px 0;}
+    .step + .step{padding-left:0;border-left:none;}
+    .model-grid,.faq-grid{grid-template-columns:1fr;gap:48px;}
+    .case{grid-template-columns:1fr;gap:10px;}
+    .case .res{text-align:left;}
+    .nav-links{display:none;position:absolute;top:64px;left:0;right:0;background:var(--paper);border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start;padding:24px 32px;gap:20px;}
+    .nav-links.open{display:flex;}
+    .burger{display:block;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="#">Verkan<sup>AB</sup></a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#metod">Metod</a>
+      <a href="#upplagg">Upplägg</a>
+      <a href="#case">Case</a>
+      <a href="#faq">Frågor</a>
+      <a class="btn btn-solid" href="#kontakt">Boka samtal</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Meny" aria-expanded="false">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow mono">Resultatbaserad AI-konsult · Stockholm</p>
+    <h1>Vi bygger AI som syns i <em>bottenraden.</em></h1>
+    <p class="hero-sub">Inga proofs of concept som aldrig går i produktion. Inga strategirapporter. Vi implementerar AI som sänker kostnader och frigör timmar — och du betalar först när effekten är påvisad.</p>
+    <div class="hero-cta">
+      <a class="btn btn-solid" href="#kontakt">Boka ett strategisamtal</a>
+      <a class="btn" href="#upplagg">Se hur upplägget fungerar</a>
+    </div>
+    <p class="hero-note">Genomsnittlig tid till första levererade resultat: 9–14 veckor.</p>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="wrap stats-grid">
+    <div class="stat reveal">
+      <div class="num">11&nbsp;mkr</div>
+      <p class="lbl">i verifierade årliga besparingar hos våra kunder sedan 2023.</p>
+    </div>
+    <div class="stat reveal">
+      <div class="num">97&nbsp;%</div>
+      <p class="lbl">av projekten levererar resultat som klart mål — eller så fakturerar vi ingenting.</p>
+    </div>
+    <div class="stat reveal">
+      <div class="num">0&nbsp;kr</div>
+      <p class="lbl">i fast konsultavgift per timme. Vårt uppdrag är att leverera, inte att fylla kalendern.</p>
+    </div>
+  </div>
+</section>
+
+<section class="manifest">
+  <div class="wrap">
+    <p class="reveal">”AI i sig är inget värde. Värdet uppstår först när det går från experiment till drift — och från drift till mätbar effekt.”</p>
+    <p class="attr mono">Vår grundprincip, sedan första dagen.</p>
+  </div>
+</section>
+
+<section class="process" id="metod">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="reveal">Metoden: från process till produktion på ett kvartal.</h2>
+      <p class="mono" style="color:var(--grey);">01 — 03</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <p class="no mono">Steg 01</p>
+        <h3>Kartläggning</h3>
+        <p>Vi går igenom era processer, system och kostnader tillsammans med era team. Levereras: en prioriterad karta över var AI faktiskt lönar sig — med uppskattad effekt per spår. Utan den kartan bygger vi bara dyr teknik.</p>
+      </div>
+      <div class="step reveal">
+        <p class="no mono">Steg 02</p>
+        <h3>Bygge &amp; driftsättning</h3>
+        <p>Våra ingenjörer bygger, testar och sätter lösningen i produktion i er miljö. Vi jobbar i två-veckors cykler med körbar leverans vid varje omgång — och överlämnar komplett dokumentation och kod från dag ett.</p>
+      </div>
+      <div class="step reveal">
+        <p class="no mono">Steg 03</p>
+        <h3>Mätning &amp; justering</h3>
+        <p>Vi följer resultatet mot de mål ni enades om, justerar tills effekten står sig och utbildar era medarbetare. Först när siffrorna håller över tid fakturerar vi success fee — punkt.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="model" id="upplagg">
+  <div class="wrap model-grid">
+    <div class="model-copy reveal">
+      <p class="eyebrow mono">Vårt upplägg</p>
+      <h2>Vi tjänar bara när du tjänar.</h2>
+      <p style="margin-top:28px;">Traditionell AI-konsultation är en dyr försäkring för konsulten — inte för dig. Vi vände på modellen: <strong>en låg, fast grundavgift som täcker vår insats, och en andel av den dokumenterade effekten när den är påvisad.</strong></p>
+      <p>Målen sätts tillsammans i starten och låses i avtalet. Mätningen sker mot era befintliga system — samma underlag, samma urval, inga självutnämnda siffror. Om målet inte nås tjänar vi ingenting på det. Det gör oss till den enda konsultbyrån du inte behöver bevaka.</p>
+      <div class="model-cta">
+        <a class="btn btn-inv" href="#kontakt">Be om offert</a>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="terms">
+        <div class="term">
+          <div>
+            <p class="t-name">Grundavgift</p>
+            <p class="t-desc">Fast månadsavgift under projektets gång. Täcker insats, infrastruktur och kärnan i teamet.</p>
+          </div>
+          <p class="t-val">Litet åtagande</p>
+        </div>
+        <div class="term">
+          <div>
+            <p class="t-name">Success fee</p>
+            <p class="t-desc">Andel av verifierad årlig besparing eller intäktsökning de 24 första månaderna. Avtalad i förväg, per projekt.</p>
+          </div>
+          <p class="t-val">Effekt · andel</p>
+        </div>
+        <div class="term">
+          <div>
+            <p class="t-name">Löfte</p>
+            <p class="t-desc">Ingen bindningstid efter leverans. Vårt uppdrag är att ni ska klara er utan oss — inte motsatt.</p>
+          </div>
+          <p class="t-val">Uppsägning löpande</p>
+        </div>
+        <div class="term">
+          <div>
+            <p class="t-name">Ägande</p>
+            <p class="t-desc">Kod, modeller och dokumentation tillhör er från start. Vi levererar öppet, inte låst.</p>
+          </div>
+          <p class="t-val">Er egendom</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cases" id="case">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="reveal">Utförda projekt — i siffror.</h2>
+      <p class="mono" style="color:var(--grey);">Urval 2024–2026</p>
+    </div>
+    <div class="case-list">
+      <div class="case reveal">
+        <p class="no mono">01</p>
+        <h3>Avancerad tillverkningsindustri</h3>
+        <p>Automatiserad avvikelserapportering och underhållsvarningar över 14 anläggningar. Byggd på era befintliga underhållsdata.</p>
+        <p class="res">−23&nbsp;%&nbsp;stopp<br>per linje</p>
+      </div>
+      <div class="case reveal">
+        <p class="no mono">02</p>
+        <h3>Nordiskt logistikbolag</h3>
+        <p>Routning och lastplanering med optimeringsmodell. Driftsatt på sex veckor, utbildat 120 planerare.</p>
+        <p class="res">+4,1&nbsp;mkr<br>/&nbsp;år i fri kapacitet</p>
+      </div>
+      <div class="case reveal">
+        <p class="no mono">03</p>
+        <h3>Medelstor bank</h3>
+        <p>AI-assisterad handläggning av företagslån och KYC-underlag med full spårbarhet och revisionsunderlag.</p>
+        <p class="res">−61&nbsp;%&nbsp;i<br>handläggningstid</p>
+      </div>
+      <div class="case reveal">
+        <p class="no mono">04</p>
+        <h3>Kedja inom detaljhandel</h3>
+        <p>Efterfrågeprognoser och automatisk beställning för 84 butiker. Ersätter er manuell beställning.</p>
+        <p class="res">−18&nbsp;%&nbsp;i&nbsp;svinn</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="wrap faq-grid">
+    <div class="reveal">
+      <h2>Vanliga frågor, ärliga svar.</h2>
+    </div>
+    <div>
+      <details class="reveal">
+        <summary>Hur bestäms vad som räknas som "resultat"?</summary>
+        <div class="acc"><div><p class="a">Ni sätter målen. Vi föreslår mätbara utgångspunkter baserade på era historiska data, och allt låses i avtalet innan arbete börjar — mätmetod, urval, tidsfönster och hur besparing valideras. Ingen tvist om siffrorna, för definitionerna finns svart på vitt innan vi börjar.</p></div></div>
+      </details>
+      <details class="reveal">
+        <summary>Hur snabbt ser vi först effekt?</summary>
+        <div class="acc"><div><p class="a">De flesta projekt når första mätbara resultat inom 9–14 veckor från start. Vi prioriterar alltid det spår som ger effekt snabbast — det bygger förtroende internt och finansierar de större spåren senare.</p></div></div>
+      </details>
+      <details class="reveal">
+        <summary>Behövs egen teknisk kompetens hos oss?</summary>
+        <div class="acc"><div><p class="a">Nej, men vi bygger gärna tillsammans med era team så att kompetensen stannar i verksamheten. All kod och dokumentation överlämnas från dag ett — ni äger allt, utan begränsningar.</p></div></div>
+      </details>
+      <details class="reveal">
+        <summary>Vad händer om målet inte nås?</summary>
+        <div class="acc"><div><p class="a">Då tjänar vi ingenting på success fee — det är hela poängen med upplägget. Vi stannar kvar tills orsaken är klar och antingen justerar lösningen eller avvecklar ärligt. Det har hänt en gång. Vi betalte den resan själva.</p></div></div>
+      </details>
+      <details class="reveal">
+        <summary>Jobbar ni med datakänslig verksamhet?</summary>
+        <div class="acc"><div><p class="a">Ja. Vi bygger i er valda molnmiljö eller on-premise, följer GDPR och era branschkrav, och signerar ömsesidiga NDA:er innan kartläggning påbörjas. Ingen data lämnar era system utan ert godkännande.</p></div></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="final" id="kontakt">
+  <div class="wrap">
+    <h2 class="reveal">Redo att se vad AI kan göra för era siffror?</h2>
+    <p class="reveal">Ett strategisamtal kostar ingenting och binder er till ingenting. Vi tittar på era processer, säger ärligt om AI är rätt verktyg — och vad som i så fall krävs.</p>
+    <div class="hero-cta reveal">
+      <a class="btn btn-solid" href="mailto:hei@verkan.se">hei@verkan.se</a>
+      <a class="btn" href="tel:+46812345678">Ring +46 8 123 456 78</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <a class="logo" href="#">Verkan<sup>AB</sup></a>
+      <p class="mono" style="margin-top:12px;">Resultatbaserad AI-konsult sedan 2023.</p>
+    </div>
+    <p class="mono">
+      Sveavägen 24, 111 35 Stockholm<br>
+      Org.nr 559482-1037 · F-skatt<br>
+      <a href="mailto:hei@verkan.se">hei@verkan.se</a>
+    </p>
+    <p class="mono">© 2026 Verkan AB<br>Alla rättigheter förbehållna.</p>
+  </div>
+</footer>
+
+<script>
+  // Mobile nav
+  const burger = document.getElementById('burger');
+  const navLinks = document.getElementById('navLinks');
+  burger.addEventListener('click', () => {
+    const open = navLinks.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open);
+  });
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+
+  // Animated accordions (smooth open AND close)
+  document.querySelectorAll('.faq details').forEach(d => {
+    const summary = d.querySelector('summary');
+    summary.addEventListener('click', e => {
+      e.preventDefault();
+      if (d.classList.contains('open')) {
+        d.classList.remove('open');
+        d.addEventListener('transitionend', function te(ev) {
+          if (ev.target !== d.querySelector('.acc')) return;
+          d.removeEventListener('transitionend', te);
+          if (!d.classList.contains('open')) d.open = false;
+        });
+      } else {
+        d.open = true;
+        // Double rAF so the browser registers 0fr before transitioning to 1fr
+        requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('open')));
+      }
+    });
+  });
+
+  // Subtle reveal on scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
